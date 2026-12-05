@@ -99,4 +99,9 @@ describe('Correlation Engine', () => {
     expect(result.riskLevel).toBe('UNKNOWN');
     expect(result.verdict).toBe('Unknown');
   });
+  it('rounds the weighted score to one decimal', () => {
+    // 97 * 0.8 is 77.60000000000001 in floating point
+    const result = correlate([createMockFeedResult('VirusTotal', 'success', 97)]);
+    expect(result.riskScore).toBe(77.6);
+  });
 });

@@ -131,7 +131,7 @@ export function correlate(feeds: readonly FeedResult[]): CorrelationResult {
     riskScore += 10;
   }
 
-  riskScore = clamp(riskScore, 0, 100);
+  riskScore = Math.round(clamp(riskScore, 0, 100) * 10) / 10; // weights leave float noise like 77.60000000000001
 
   const riskLevel = riskLevelFromScore(riskScore);
   const verdict = verdictFromRiskLevel(riskLevel);

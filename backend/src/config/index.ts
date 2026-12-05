@@ -34,7 +34,6 @@ export interface AppConfig {
   readonly ipInfoApiKey: string;
   readonly abstractEmailApiKey: string;
   readonly cacheEnabled: boolean;
-  readonly authRequired: boolean;
 }
 
 export const config: AppConfig = {
@@ -52,7 +51,6 @@ export const config: AppConfig = {
   ipInfoApiKey: process.env.IPINFO_API_KEY || '',
   abstractEmailApiKey: process.env.ABSTRACT_EMAIL_API_KEY || '',
   cacheEnabled: toBool(process.env.CACHE_ENABLED, true),
-  authRequired: toBool(process.env.AUTH_REQUIRED, true),
 };
 
 if (config.nodeEnv === 'production' && config.jwtSecret === DEFAULT_JWT_SECRET) {

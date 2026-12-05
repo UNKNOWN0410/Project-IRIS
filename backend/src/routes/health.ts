@@ -55,18 +55,22 @@ const isFeedDisabled = (envValue: string | undefined): boolean =>
   envValue?.toLowerCase() === 'false';
 
 const FEEDS = [
-  { label: 'VirusTotal', feedName: 'VirusTotal', enabledEnv: 'FEED_VIRUSTOTAL_ENABLED' },
-  { label: 'AbuseIPDB', feedName: 'AbuseIPDB', enabledEnv: 'FEED_ABUSEIPDB_ENABLED' },
-  { label: 'Shodan', feedName: 'Shodan', enabledEnv: 'FEED_SHODAN_ENABLED' },
-  { label: 'IPInfo', feedName: 'IPInfo', enabledEnv: 'FEED_IPINFO_ENABLED' },
-  { label: 'AbstractEmail', feedName: 'AbstractEmail', enabledEnv: 'FEED_ABSTRACTEMAIL_ENABLED' }
+  { label: 'VirusTotal', feedName: 'VirusTotal', enabledEnv: 'FEED_VIRUSTOTAL_ENABLED', keyEnv: 'VIRUSTOTAL_API_KEY' },
+  { label: 'AbuseIPDB', feedName: 'AbuseIPDB', enabledEnv: 'FEED_ABUSEIPDB_ENABLED', keyEnv: 'ABUSEIPDB_API_KEY' },
+  { label: 'Shodan', feedName: 'Shodan', enabledEnv: 'FEED_SHODAN_ENABLED', keyEnv: 'SHODAN_API_KEY' },
+  { label: 'IPInfo', feedName: 'IPInfo', enabledEnv: 'FEED_IPINFO_ENABLED', keyEnv: 'IPINFO_API_KEY' },
+  { label: 'AbstractEmail', feedName: 'AbstractEmail', enabledEnv: 'FEED_ABSTRACTEMAIL_ENABLED', keyEnv: 'ABSTRACT_EMAIL_API_KEY' }
 ] as const;
+
+// A feed with no API key is skipped at query time, so it is not "healthy".
+const isFeedOff = (feed: (typeof FEEDS)[number]): boolean =>
+  isFeedDisabled(process.env[feed.enabledEnv]) || !process.env[feed.keyEnv];
 
 const getFeedHealth = async (
   feed: (typeof FEEDS)[number],
   redisConnected: boolean
 ): Promise<FeedHealth> => {
-  if (isFeedDisabled(process.env[feed.enabledEnv])) {
+  if (isFeedOff(feed)) {
     return 'disabled';
   }
 
@@ -123,13 +127,9 @@ router.get('/', async (_req, res) => {
       version:    VERSION,
     });
   } catch {
-    const fallbackFeeds = {
-      VirusTotal: isFeedDisabled(process.env.FEED_VIRUSTOTAL_ENABLED) ? 'disabled' : 'healthy',
-      AbuseIPDB: isFeedDisabled(process.env.FEED_ABUSEIPDB_ENABLED) ? 'disabled' : 'healthy',
-      Shodan: isFeedDisabled(process.env.FEED_SHODAN_ENABLED) ? 'disabled' : 'healthy',
-      IPInfo: isFeedDisabled(process.env.FEED_IPINFO_ENABLED) ? 'disabled' : 'healthy',
-      AbstractEmail: isFeedDisabled(process.env.FEED_ABSTRACTEMAIL_ENABLED) ? 'disabled' : 'healthy'
-    } satisfies Record<string, FeedHealth>;
+    const fallbackFeeds: Record<string, FeedHealth> = Object.fromEntries(
+      FEEDS.map((feed) => [feed.label, isFeedOff(feed) ? 'disabled' : 'healthy'])
+    );
 
     res.status(200).json({
       status: 'degraded',

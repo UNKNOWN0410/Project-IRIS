@@ -107,7 +107,6 @@ All backend variables are defined in `backend/.env.example`.
 | `FEED_IPINFO_ENABLED` | Enable/disable IPInfo connector | `true` | No |
 | `FEED_ABSTRACTEMAIL_ENABLED` | Enable/disable Abstract Email connector | `true` | No |
 | `CACHE_ENABLED` | Enable/disable Redis result caching | `true` | No |
-| `AUTH_REQUIRED` | Enable/disable auth guard for protected routes | `true` | No |
 
 ## API Endpoints
 

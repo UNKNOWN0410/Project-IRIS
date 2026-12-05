@@ -97,6 +97,7 @@ class ShodanFeed extends BaseFeed {
         latencyMs:       Date.now() - start,
         confidenceScore,
         tags: [
+          ...((data.tags as string[] | undefined) ?? []), // Shodan's own labels, e.g. 'tor', 'vpn'
           ...vulns,
           ...ports.map(p => `port:${p}`),
         ],
