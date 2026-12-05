@@ -22,6 +22,13 @@ vi.mock('ioredis', () => {
       get: vi.fn().mockResolvedValue(null),
       set: vi.fn().mockResolvedValue('OK'),
       on: vi.fn(),
+      // circuit breaker, feed health and metrics chain pipeline().cmd()...exec()
+      pipeline: vi.fn(() => {
+        const chain: Record<string, unknown> = new Proxy({}, {
+          get: (_t, prop) => (prop === 'exec' ? () => Promise.resolve([]) : () => chain),
+        });
+        return chain;
+      }),
     })),
   };
 });
